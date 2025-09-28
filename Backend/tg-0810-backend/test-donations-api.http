@@ -1,0 +1,321 @@
+### Variables pour les tests Donations
+@baseUrl = http://localhost:3002
+@contentType = application/json
+@adminToken = YOUR_ADMIN_JWT_TOKEN_HERE
+@managerToken = YOUR_MANAGER_JWT_TOKEN_HERE
+@donorToken = YOUR_DONOR_JWT_TOKEN_HERE
+@userToken = YOUR_USER_JWT_TOKEN_HERE
+
+### ========== TESTS MODULE DONATIONS - CRUD COMPLET ==========
+
+### 1. Créer une donation avec T-Money
+POST {{baseUrl}}/donations
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 5000,
+  "currency": "XOF",
+  "projectId": 1,
+  "paymentMethod": "T_MONEY",
+  "message": "Soutien pour le projet de distribution de vivres",
+  "isAnonymous": false
+}
+
+### 2. Créer une donation anonyme avec Flooz
+POST {{baseUrl}}/donations
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 10000,
+  "currency": "XOF",
+  "centerId": 1,
+  "paymentMethod": "FLOOZ",
+  "donorName": "Donateur Anonyme",
+  "donorEmail": "anonyme@example.com",
+  "message": "Don anonyme pour le centre de Lomé",
+  "isAnonymous": true
+}
+
+### 3. Créer une donation internationale avec Stripe
+POST {{baseUrl}}/donations
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 50,
+  "currency": "USD",
+  "projectId": 2,
+  "paymentMethod": "STRIPE",
+  "message": "International support from diaspora"
+}
+
+### 4. Traiter un paiement T-Money
+POST {{baseUrl}}/donations/process/tmoney
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "donationId": 1,
+  "phoneNumber": "22890123456",
+  "otp": "123456"
+}
+
+### 5. Traiter un paiement Flooz
+POST {{baseUrl}}/donations/process/flooz
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "donationId": 2,
+  "phoneNumber": "22891234567",
+  "pin": "1234"
+}
+
+### 6. Traiter un paiement Stripe
+POST {{baseUrl}}/donations/process/stripe
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "donationId": 3,
+  "paymentMethodId": "pm_1234567890abcdef",
+  "confirmationToken": "pi_1234567890abcdef_secret_xyz"
+}
+
+### 7. Récupérer toutes les donations (Admin + Manager)
+GET {{baseUrl}}/donations
+Authorization: Bearer {{adminToken}}
+
+### 8. Récupérer ses propres donations
+GET {{baseUrl}}/donations/my-donations
+Authorization: Bearer {{donorToken}}
+
+### 9. Récupérer les statistiques des donations
+GET {{baseUrl}}/donations/stats
+Authorization: Bearer {{adminToken}}
+
+### 10. Récupérer les donations par projet
+GET {{baseUrl}}/donations/by-project/1
+Authorization: Bearer {{adminToken}}
+
+### 11. Récupérer les donations par centre
+GET {{baseUrl}}/donations/by-center/1
+Authorization: Bearer {{adminToken}}
+
+### 12. Récupérer les donations par statut
+GET {{baseUrl}}/donations/by-status/COMPLETED
+Authorization: Bearer {{adminToken}}
+
+### 13. Récupérer une donation spécifique
+GET {{baseUrl}}/donations/1
+Authorization: Bearer {{donorToken}}
+
+### 14. Mettre à jour une donation (avant paiement)
+PATCH {{baseUrl}}/donations/1
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "message": "Message mis à jour pour la donation",
+  "amount": 7500
+}
+
+### 15. Annuler une donation
+PATCH {{baseUrl}}/donations/2/cancel
+Authorization: Bearer {{userToken}}
+
+### 16. Supprimer une donation (Admin seulement)
+DELETE {{baseUrl}}/donations/3
+Authorization: Bearer {{adminToken}}
+
+### ========== TESTS PAIEMENTS INTERNATIONAUX ==========
+
+### 17. Créer une donation PayPal
+POST {{baseUrl}}/donations
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 25,
+  "currency": "EUR",
+  "projectId": 1,
+  "paymentMethod": "PAYPAL",
+  "message": "Support from Europe"
+}
+
+### 18. Traiter un paiement PayPal
+POST {{baseUrl}}/donations/process/paypal
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "donationId": 4,
+  "orderId": "PAYPAL_ORDER_1234567890",
+  "payerId": "PAYER_ID_ABCDEF"
+}
+
+### 19. Donation par virement bancaire
+POST {{baseUrl}}/donations
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 100000,
+  "currency": "XOF",
+  "centerId": 2,
+  "paymentMethod": "BANK_TRANSFER",
+  "donorName": "Entreprise Partenaire",
+  "donorEmail": "contact@entreprise.com",
+  "message": "Partenariat annuel"
+}
+
+### ========== TESTS DE PERMISSIONS ==========
+
+### 20. Bénévole tentant de voir toutes les donations (devrait échouer)
+GET {{baseUrl}}/donations
+Authorization: Bearer {{userToken}}
+
+### 21. Donateur accédant à ses propres donations (devrait réussir)
+GET {{baseUrl}}/donations/my-donations
+Authorization: Bearer {{donorToken}}
+
+### 22. Utilisateur tentant de voir les statistiques (devrait échouer)
+GET {{baseUrl}}/donations/stats
+Authorization: Bearer {{userToken}}
+
+### 23. Manager accédant aux donations (devrait réussir)
+GET {{baseUrl}}/donations
+Authorization: Bearer {{managerToken}}
+
+### 24. Utilisateur tentant de modifier la donation d'un autre (devrait échouer)
+PATCH {{baseUrl}}/donations/1
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 1000
+}
+
+### ========== TESTS DE VALIDATION ==========
+
+### 25. Donation avec montant trop faible (devrait échouer)
+POST {{baseUrl}}/donations
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 50,
+  "paymentMethod": "T_MONEY"
+}
+
+### 26. Donation avec méthode de paiement invalide (devrait échouer)
+POST {{baseUrl}}/donations
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 5000,
+  "paymentMethod": "INVALID_METHOD"
+}
+
+### 27. Donation avec projet inexistant (devrait échouer)
+POST {{baseUrl}}/donations
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 5000,
+  "projectId": 99999,
+  "paymentMethod": "T_MONEY"
+}
+
+### 28. Traitement T-Money avec numéro invalide (devrait échouer)
+POST {{baseUrl}}/donations/process/tmoney
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "donationId": 1,
+  "phoneNumber": "123456789"
+}
+
+### ========== TESTS EDGE CASES ==========
+
+### 29. Récupérer une donation inexistante
+GET {{baseUrl}}/donations/99999
+Authorization: Bearer {{adminToken}}
+
+### 30. Annuler une donation déjà payée (devrait échouer)
+PATCH {{baseUrl}}/donations/1/cancel
+Authorization: Bearer {{donorToken}}
+
+### 31. Modifier une donation déjà payée (devrait échouer)
+PATCH {{baseUrl}}/donations/1
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 10000
+}
+
+### 32. Traiter un paiement pour une donation inexistante (devrait échouer)
+POST {{baseUrl}}/donations/process/tmoney
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "donationId": 99999,
+  "phoneNumber": "22890123456"
+}
+
+### ========== TESTS FONCTIONNELS AVANCÉS ==========
+
+### 33. Donation avec tous les champs optionnels
+POST {{baseUrl}}/donations
+Authorization: Bearer {{donorToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 15000,
+  "currency": "XOF",
+  "projectId": 1,
+  "centerId": 1,
+  "paymentMethod": "T_MONEY",
+  "donorName": "Donateur Généreux",
+  "donorEmail": "genereux@example.com",
+  "message": "Don avec tous les détails pour soutenir le projet et le centre",
+  "isAnonymous": false
+}
+
+### 34. Filtrage des donations avec pagination
+GET {{baseUrl}}/donations?page=1&limit=5&status=COMPLETED&method=T_MONEY
+Authorization: Bearer {{adminToken}}
+
+### 35. Vérifier les statistiques après plusieurs donations
+GET {{baseUrl}}/donations/stats
+Authorization: Bearer {{adminToken}}
+
+### 36. Test de donation en espèces (pour les dons physiques)
+POST {{baseUrl}}/donations
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "amount": 2000,
+  "currency": "XOF",
+  "centerId": 1,
+  "paymentMethod": "CASH",
+  "donorName": "Donateur en Espèces",
+  "message": "Don reçu en espèces au centre"
+}
+
+### 37. Marquer une donation en espèces comme complétée
+PATCH {{baseUrl}}/donations/5
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "paymentStatus": "COMPLETED"
+}

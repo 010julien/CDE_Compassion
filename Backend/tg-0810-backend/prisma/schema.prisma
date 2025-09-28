@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(VOLUNTEER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  donations Donation[]
+  messages  Message[]
+}
+
+enum Role {
+  ADMIN
+  CENTER_MANAGER
+  VOLUNTEER
+  DONOR
+  PARTNER
+}
+
+model Center {
+  id        Int      @id @default(autoincrement())
+  name      String
+  city      String
+  address   String
+  phone     String?
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects  Project[]
+  donations Donation[]
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  status      Status   @default(PENDING)
+  centerId    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  center    Center     @relation(fields: [centerId], references: [id])
+  donations Donation[]
+}
+
+enum Status {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Donation {
+  id              Int            @id @default(autoincrement())
+  amount          Float
+  currency        String         @default("XOF") // Franc CFA
+  donorId         Int?
+  donorName       String?        // Pour les dons anonymes
+  donorEmail      String?
+  projectId       Int?
+  centerId        Int?
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus  @default(PENDING)
+  transactionId   String?        // ID de transaction du provider
+  message         String?        // Message du donateur
+  isAnonymous     Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  donor   User?    @relation(fields: [donorId], references: [id])
+  project Project? @relation(fields: [projectId], references: [id])
+  center  Center?  @relation(fields: [centerId], references: [id])
+}
+
+enum PaymentMethod {
+  T_MONEY
+  FLOOZ
+  STRIPE
+  PAYPAL
+  BANK_TRANSFER
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String
+  senderId  Int
+  createdAt DateTime @default(now())
+
+  sender User @relation(fields: [senderId], references: [id])
+}

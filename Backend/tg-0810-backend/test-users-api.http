@@ -1,0 +1,240 @@
+### Variables pour les tests Users
+@baseUrl = http://localhost:3002
+@contentType = application/json
+@adminToken = YOUR_ADMIN_JWT_TOKEN_HERE
+@managerToken = YOUR_MANAGER_JWT_TOKEN_HERE
+@userToken = YOUR_USER_JWT_TOKEN_HERE
+
+### ========== TESTS MODULE USERS - CRUD COMPLET ==========
+
+### 1. Créer un nouvel utilisateur (Admin seulement)
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "email": "nouveau.user@tg-0810.org",
+  "password": "password123456",
+  "name": "Nouvel Utilisateur Test",
+  "role": "VOLUNTEER"
+}
+
+### 2. Récupérer tous les utilisateurs (pagination par défaut)
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+### 3. Récupérer les utilisateurs avec pagination personnalisée
+GET {{baseUrl}}/users?page=1&limit=5
+Authorization: Bearer {{adminToken}}
+
+### 4. Filtrer les utilisateurs par rôle
+GET {{baseUrl}}/users?role=VOLUNTEER
+Authorization: Bearer {{adminToken}}
+
+### 5. Rechercher des utilisateurs avec pagination et filtre
+GET {{baseUrl}}/users?page=1&limit=10&role=ADMIN&search=admin
+Authorization: Bearer {{adminToken}}
+
+### 6. Récupérer les statistiques des utilisateurs
+GET {{baseUrl}}/users/stats
+Authorization: Bearer {{adminToken}}
+
+### 7. Rechercher des utilisateurs par nom/email
+GET {{baseUrl}}/users/search?q=test
+Authorization: Bearer {{adminToken}}
+
+### 8. Rechercher des utilisateurs par rôle spécifique
+GET {{baseUrl}}/users/search?q=admin&role=ADMIN
+Authorization: Bearer {{adminToken}}
+
+### 9. Récupérer un utilisateur spécifique par ID
+GET {{baseUrl}}/users/1
+Authorization: Bearer {{adminToken}}
+
+### 10. Mettre à jour un utilisateur (Admin)
+PATCH {{baseUrl}}/users/2
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Nom Modifié",
+  "email": "email.modifie@tg-0810.org"
+}
+
+### 11. Mettre à jour le rôle d'un utilisateur (Admin seulement)
+PATCH {{baseUrl}}/users/2/role
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "role": "CENTER_MANAGER"
+}
+
+### 12. Mettre à jour son propre profil (Utilisateur connecté)
+PATCH {{baseUrl}}/users/3
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Mon Nouveau Nom",
+  "email": "mon.nouvel.email@tg-0810.org"
+}
+
+### 13. Changer son propre mot de passe
+PATCH {{baseUrl}}/users/3/password
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "currentPassword": "ancien_mot_de_passe",
+  "newPassword": "nouveau_mot_de_passe_123"
+}
+
+### 14. Supprimer un utilisateur (Admin seulement)
+DELETE {{baseUrl}}/users/4
+Authorization: Bearer {{adminToken}}
+
+### ========== TESTS DE PERMISSIONS ==========
+
+### 15. Tentative de création par un non-admin (devrait échouer)
+POST {{baseUrl}}/users
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "email": "test.refuse@tg-0810.org",
+  "password": "password123",
+  "name": "Test Refusé"
+}
+
+### 16. Tentative de voir tous les utilisateurs par un bénévole (devrait échouer)
+GET {{baseUrl}}/users
+Authorization: Bearer {{userToken}}
+
+### 17. Utilisateur tentant de voir le profil d'un autre (devrait échouer)
+GET {{baseUrl}}/users/1
+Authorization: Bearer {{userToken}}
+
+### 18. Utilisateur tentant de modifier le profil d'un autre (devrait échouer)
+PATCH {{baseUrl}}/users/1
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Tentative de modification"
+}
+
+### 19. Non-admin tentant de changer un rôle (devrait échouer)
+PATCH {{baseUrl}}/users/2/role
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "role": "ADMIN"
+}
+
+### 20. Utilisateur tentant de changer le mot de passe d'un autre (devrait échouer)
+PATCH {{baseUrl}}/users/1/password
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "currentPassword": "test",
+  "newPassword": "nouveau_test"
+}
+
+### 21. Non-admin tentant de supprimer un utilisateur (devrait échouer)
+DELETE {{baseUrl}}/users/2
+Authorization: Bearer {{userToken}}
+
+### ========== TESTS DE VALIDATION ==========
+
+### 22. Créer un utilisateur avec email invalide (devrait échouer)
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "email": "email_invalide",
+  "password": "password123",
+  "name": "Test Validation"
+}
+
+### 23. Créer un utilisateur avec mot de passe trop court (devrait échouer)
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "email": "test.validation@tg-0810.org",
+  "password": "123",
+  "name": "Test Validation"
+}
+
+### 24. Créer un utilisateur avec nom trop court (devrait échouer)
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "email": "test.validation2@tg-0810.org",
+  "password": "password123",
+  "name": "A"
+}
+
+### 25. Mettre à jour avec un rôle invalide (devrait échouer)
+PATCH {{baseUrl}}/users/2/role
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "role": "ROLE_INEXISTANT"
+}
+
+### ========== TESTS EDGE CASES ==========
+
+### 26. Recherche avec moins de 2 caractères
+GET {{baseUrl}}/users/search?q=a
+Authorization: Bearer {{adminToken}}
+
+### 27. Pagination avec des valeurs limites
+GET {{baseUrl}}/users?page=999&limit=1000
+Authorization: Bearer {{adminToken}}
+
+### 28. Récupérer un utilisateur inexistant
+GET {{baseUrl}}/users/99999
+Authorization: Bearer {{adminToken}}
+
+### 29. Mettre à jour un utilisateur inexistant
+PATCH {{baseUrl}}/users/99999
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Test Inexistant"
+}
+
+### 30. Admin tentant de se supprimer lui-même (devrait échouer)
+DELETE {{baseUrl}}/users/1
+Authorization: Bearer {{adminToken}}
+
+### ========== TESTS MANAGER PERMISSIONS ==========
+
+### 31. Manager accédant à la liste des utilisateurs (devrait réussir)
+GET {{baseUrl}}/users
+Authorization: Bearer {{managerToken}}
+
+### 32. Manager accédant aux statistiques (devrait réussir)
+GET {{baseUrl}}/users/stats
+Authorization: Bearer {{managerToken}}
+
+### 33. Manager tentant de créer un utilisateur (devrait échouer)
+POST {{baseUrl}}/users
+Authorization: Bearer {{managerToken}}
+Content-Type: {{contentType}}
+
+{
+  "email": "test.manager@tg-0810.org",
+  "password": "password123",
+  "name": "Test Manager"
+}

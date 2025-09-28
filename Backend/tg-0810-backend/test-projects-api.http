@@ -1,0 +1,320 @@
+### Variables pour les tests Projects
+@baseUrl = http://localhost:3002
+@contentType = application/json
+@adminToken = YOUR_ADMIN_JWT_TOKEN_HERE
+@managerToken = YOUR_MANAGER_JWT_TOKEN_HERE
+@volunteerToken = YOUR_VOLUNTEER_JWT_TOKEN_HERE
+@userToken = YOUR_USER_JWT_TOKEN_HERE
+
+### ========== TESTS MODULE PROJECTS - CRUD COMPLET ==========
+
+### 1. Créer un nouveau projet (Admin + Manager)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Distribution de vivres - Lomé",
+  "description": "Projet de distribution de vivres aux familles nécessiteuses dans les quartiers défavorisés de Lomé. Objectif: aider 200 familles.",
+  "centerId": 1,
+  "status": "PENDING"
+}
+
+### 2. Créer un autre projet
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Soutien scolaire - Kara",
+  "description": "Programme de soutien scolaire pour les enfants en difficulté. Cours de rattrapage en français et mathématiques.",
+  "centerId": 2
+}
+
+### 3. Créer un projet sans statut (défaut: PENDING)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{managerToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Formation professionnelle - Couture",
+  "description": "Formation en couture pour les femmes déscolarisées. Durée: 6 mois avec certification à la clé.",
+  "centerId": 1
+}
+
+### 4. Récupérer tous les projets (pagination par défaut)
+GET {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+
+### 5. Récupérer les projets avec pagination personnalisée
+GET {{baseUrl}}/projects?page=1&limit=5
+Authorization: Bearer {{adminToken}}
+
+### 6. Filtrer les projets par statut
+GET {{baseUrl}}/projects?status=PENDING
+Authorization: Bearer {{adminToken}}
+
+### 7. Filtrer les projets par centre
+GET {{baseUrl}}/projects?centerId=1
+Authorization: Bearer {{adminToken}}
+
+### 8. Rechercher des projets avec filtres multiples
+GET {{baseUrl}}/projects?page=1&limit=10&status=PENDING&centerId=1&search=distribution
+Authorization: Bearer {{adminToken}}
+
+### 9. Récupérer les statistiques des projets (Admin + Manager)
+GET {{baseUrl}}/projects/stats
+Authorization: Bearer {{adminToken}}
+
+### 10. Rechercher des projets par titre/description
+GET {{baseUrl}}/projects/search?q=soutien
+Authorization: Bearer {{adminToken}}
+
+### 11. Rechercher des projets avec filtre de statut
+GET {{baseUrl}}/projects/search?q=formation&status=PENDING
+Authorization: Bearer {{adminToken}}
+
+### 12. Rechercher des projets par centre spécifique
+GET {{baseUrl}}/projects/search?q=lomé&centerId=1
+Authorization: Bearer {{adminToken}}
+
+### 13. Récupérer les projets par statut
+GET {{baseUrl}}/projects/by-status/PENDING
+Authorization: Bearer {{adminToken}}
+
+### 14. Récupérer les projets d'un centre spécifique
+GET {{baseUrl}}/projects/by-center/1
+Authorization: Bearer {{adminToken}}
+
+### 15. Récupérer un projet spécifique par ID
+GET {{baseUrl}}/projects/1
+Authorization: Bearer {{adminToken}}
+
+### 16. Mettre à jour un projet (Admin + Manager)
+PATCH {{baseUrl}}/projects/1
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Distribution de vivres - Lomé (Étendu)",
+  "description": "Projet étendu de distribution de vivres aux familles nécessiteuses. Objectif revu: aider 300 familles avec des kits alimentaires complets."
+}
+
+### 17. Changer le centre d'un projet
+PATCH {{baseUrl}}/projects/2
+Authorization: Bearer {{managerToken}}
+Content-Type: {{contentType}}
+
+{
+  "centerId": 1
+}
+
+### 18. Mettre à jour le statut d'un projet (Admin + Manager + Volunteer)
+PATCH {{baseUrl}}/projects/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "IN_PROGRESS"
+}
+
+### 19. Bénévole mettant à jour un statut (devrait réussir)
+PATCH {{baseUrl}}/projects/2/status
+Authorization: Bearer {{volunteerToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "IN_PROGRESS"
+}
+
+### 20. Marquer un projet comme terminé
+PATCH {{baseUrl}}/projects/3/status
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "COMPLETED"
+}
+
+### 21. Supprimer un projet (Admin seulement)
+DELETE {{baseUrl}}/projects/3
+Authorization: Bearer {{adminToken}}
+
+### ========== TESTS DE PERMISSIONS ==========
+
+### 22. Tentative de création par un donateur (devrait échouer)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Projet Refusé",
+  "description": "Ce projet ne devrait pas être créé",
+  "centerId": 1
+}
+
+### 23. Donateur accédant à la liste des projets (devrait réussir)
+GET {{baseUrl}}/projects
+Authorization: Bearer {{userToken}}
+
+### 24. Bénévole tentant d'accéder aux statistiques (devrait échouer)
+GET {{baseUrl}}/projects/stats
+Authorization: Bearer {{volunteerToken}}
+
+### 25. Bénévole recherchant des projets (devrait réussir)
+GET {{baseUrl}}/projects/search?q=formation
+Authorization: Bearer {{volunteerToken}}
+
+### 26. Bénévole tentant de modifier un projet (devrait échouer)
+PATCH {{baseUrl}}/projects/1
+Authorization: Bearer {{volunteerToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Tentative de modification"
+}
+
+### 27. Manager tentant de supprimer un projet (devrait échouer)
+DELETE {{baseUrl}}/projects/1
+Authorization: Bearer {{managerToken}}
+
+### ========== TESTS DE VALIDATION ==========
+
+### 28. Créer un projet avec titre trop court (devrait échouer)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "AB",
+  "description": "Description valide du projet",
+  "centerId": 1
+}
+
+### 29. Créer un projet avec description trop courte (devrait échouer)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Titre valide",
+  "description": "Court",
+  "centerId": 1
+}
+
+### 30. Créer un projet avec centerId invalide (devrait échouer)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Projet Test",
+  "description": "Description valide du projet",
+  "centerId": 99999
+}
+
+### 31. Créer un projet avec statut invalide (devrait échouer)
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Projet Test",
+  "description": "Description valide du projet",
+  "centerId": 1,
+  "status": "INVALID_STATUS"
+}
+
+### 32. Mettre à jour avec un statut invalide (devrait échouer)
+PATCH {{baseUrl}}/projects/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "STATUT_INEXISTANT"
+}
+
+### ========== TESTS EDGE CASES ==========
+
+### 33. Recherche avec moins de 2 caractères
+GET {{baseUrl}}/projects/search?q=a
+Authorization: Bearer {{adminToken}}
+
+### 34. Pagination avec des valeurs limites
+GET {{baseUrl}}/projects?page=999&limit=1000
+Authorization: Bearer {{adminToken}}
+
+### 35. Récupérer un projet inexistant
+GET {{baseUrl}}/projects/99999
+Authorization: Bearer {{adminToken}}
+
+### 36. Mettre à jour un projet inexistant
+PATCH {{baseUrl}}/projects/99999
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Projet Inexistant"
+}
+
+### 37. Projets d'un centre inexistant
+GET {{baseUrl}}/projects/by-center/99999
+Authorization: Bearer {{adminToken}}
+
+### 38. Projets avec statut valide mais vide
+GET {{baseUrl}}/projects/by-status/COMPLETED
+Authorization: Bearer {{adminToken}}
+
+### ========== TESTS FONCTIONNELS AVANCÉS ==========
+
+### 39. Créer plusieurs projets pour tester les statistiques
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Projet Santé - Vaccination",
+  "description": "Campagne de vaccination pour les enfants de 0 à 5 ans dans les zones rurales",
+  "centerId": 2,
+  "status": "IN_PROGRESS"
+}
+
+### 40. Créer un projet terminé
+POST {{baseUrl}}/projects
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Construction Puits - Village",
+  "description": "Construction d'un puits d'eau potable dans le village de Kpalimé",
+  "centerId": 1,
+  "status": "COMPLETED"
+}
+
+### 41. Vérifier les statistiques après ajouts
+GET {{baseUrl}}/projects/stats
+Authorization: Bearer {{adminToken}}
+
+### 42. Test de recherche insensible à la casse
+GET {{baseUrl}}/projects/search?q=SANTÉ
+Authorization: Bearer {{adminToken}}
+
+### 43. Recherche avec caractères spéciaux
+GET {{baseUrl}}/projects/search?q=puits d'eau
+Authorization: Bearer {{adminToken}}
+
+### 44. Filtrer par centre et statut simultanément
+GET {{baseUrl}}/projects?centerId=1&status=COMPLETED
+Authorization: Bearer {{adminToken}}
+
+### 45. Test de mise à jour complète d'un projet
+PATCH {{baseUrl}}/projects/2
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Soutien scolaire - Kara (Programme Étendu)",
+  "description": "Programme étendu de soutien scolaire incluant l'informatique et l'anglais",
+  "status": "IN_PROGRESS",
+  "centerId": 2
+}

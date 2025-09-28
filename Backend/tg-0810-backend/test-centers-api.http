@@ -1,0 +1,279 @@
+### Variables pour les tests Centers
+@baseUrl = http://localhost:3002
+@contentType = application/json
+@adminToken = YOUR_ADMIN_JWT_TOKEN_HERE
+@managerToken = YOUR_MANAGER_JWT_TOKEN_HERE
+@userToken = YOUR_USER_JWT_TOKEN_HERE
+
+### ========== TESTS MODULE CENTERS - CRUD COMPLET ==========
+
+### 1. Créer un nouveau centre (Admin + Manager)
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre d'Aide Lomé",
+  "city": "Lomé",
+  "address": "123 Avenue de la Paix, Lomé, Togo",
+  "phone": "+228 22 12 34 56",
+  "email": "lome@tg-0810.org"
+}
+
+### 2. Créer un autre centre
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre d'Aide Kara",
+  "city": "Kara",
+  "address": "456 Rue de l'Espoir, Kara, Togo",
+  "phone": "+228 26 78 90 12",
+  "email": "kara@tg-0810.org"
+}
+
+### 3. Créer un centre sans informations optionnelles
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre d'Aide Sokodé",
+  "city": "Sokodé",
+  "address": "789 Boulevard de la Solidarité, Sokodé, Togo"
+}
+
+### 4. Récupérer tous les centres (pagination par défaut)
+GET {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+
+### 5. Récupérer les centres avec pagination personnalisée
+GET {{baseUrl}}/centers?page=1&limit=5
+Authorization: Bearer {{adminToken}}
+
+### 6. Filtrer les centres par ville
+GET {{baseUrl}}/centers?city=Lomé
+Authorization: Bearer {{adminToken}}
+
+### 7. Rechercher des centres avec pagination et filtre
+GET {{baseUrl}}/centers?page=1&limit=10&city=Lomé&search=aide
+Authorization: Bearer {{adminToken}}
+
+### 8. Récupérer les statistiques des centres (Admin + Manager)
+GET {{baseUrl}}/centers/stats
+Authorization: Bearer {{adminToken}}
+
+### 9. Récupérer la liste des villes avec centres
+GET {{baseUrl}}/centers/cities
+Authorization: Bearer {{adminToken}}
+
+### 10. Rechercher des centres par nom/adresse
+GET {{baseUrl}}/centers/search?q=lomé
+Authorization: Bearer {{adminToken}}
+
+### 11. Rechercher des centres par ville spécifique
+GET {{baseUrl}}/centers/search?q=aide&city=Kara
+Authorization: Bearer {{adminToken}}
+
+### 12. Récupérer les centres d'une ville spécifique
+GET {{baseUrl}}/centers/by-city/Lomé
+Authorization: Bearer {{adminToken}}
+
+### 13. Récupérer un centre spécifique par ID
+GET {{baseUrl}}/centers/1
+Authorization: Bearer {{adminToken}}
+
+### 14. Mettre à jour un centre (Admin + Manager)
+PATCH {{baseUrl}}/centers/1
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre d'Aide Lomé - Siège Principal",
+  "phone": "+228 22 12 34 57",
+  "email": "siege.lome@tg-0810.org"
+}
+
+### 15. Mettre à jour l'adresse d'un centre
+PATCH {{baseUrl}}/centers/2
+Authorization: Bearer {{managerToken}}
+Content-Type: {{contentType}}
+
+{
+  "address": "456 Rue de l'Espoir Rénovée, Kara, Togo"
+}
+
+### 16. Supprimer un centre (Admin seulement)
+DELETE {{baseUrl}}/centers/3
+Authorization: Bearer {{adminToken}}
+
+### ========== TESTS DE PERMISSIONS ==========
+
+### 17. Tentative de création par un bénévole (devrait échouer)
+POST {{baseUrl}}/centers
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre Test Refusé",
+  "city": "Test",
+  "address": "Test Address"
+}
+
+### 18. Bénévole accédant à la liste des centres (devrait réussir)
+GET {{baseUrl}}/centers
+Authorization: Bearer {{userToken}}
+
+### 19. Bénévole tentant d'accéder aux statistiques (devrait échouer)
+GET {{baseUrl}}/centers/stats
+Authorization: Bearer {{userToken}}
+
+### 20. Bénévole accédant aux villes (devrait réussir)
+GET {{baseUrl}}/centers/cities
+Authorization: Bearer {{userToken}}
+
+### 21. Bénévole recherchant des centres (devrait réussir)
+GET {{baseUrl}}/centers/search?q=lomé
+Authorization: Bearer {{userToken}}
+
+### 22. Bénévole tentant de modifier un centre (devrait échouer)
+PATCH {{baseUrl}}/centers/1
+Authorization: Bearer {{userToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Tentative de modification"
+}
+
+### 23. Manager tentant de supprimer un centre (devrait échouer)
+DELETE {{baseUrl}}/centers/1
+Authorization: Bearer {{managerToken}}
+
+### ========== TESTS DE VALIDATION ==========
+
+### 24. Créer un centre avec nom trop court (devrait échouer)
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "A",
+  "city": "Test",
+  "address": "Test Address"
+}
+
+### 25. Créer un centre avec ville trop courte (devrait échouer)
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre Test",
+  "city": "T",
+  "address": "Test Address"
+}
+
+### 26. Créer un centre avec adresse trop courte (devrait échouer)
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre Test",
+  "city": "Test",
+  "address": "123"
+}
+
+### 27. Créer un centre avec email invalide (devrait échouer)
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre Test",
+  "city": "Test",
+  "address": "Test Address",
+  "email": "email_invalide"
+}
+
+### 28. Créer un centre en double (même nom et ville - devrait échouer)
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre d'Aide Lomé",
+  "city": "Lomé",
+  "address": "Autre adresse à Lomé"
+}
+
+### ========== TESTS EDGE CASES ==========
+
+### 29. Recherche avec moins de 2 caractères
+GET {{baseUrl}}/centers/search?q=a
+Authorization: Bearer {{adminToken}}
+
+### 30. Pagination avec des valeurs limites
+GET {{baseUrl}}/centers?page=999&limit=1000
+Authorization: Bearer {{adminToken}}
+
+### 31. Récupérer un centre inexistant
+GET {{baseUrl}}/centers/99999
+Authorization: Bearer {{adminToken}}
+
+### 32. Mettre à jour un centre inexistant
+PATCH {{baseUrl}}/centers/99999
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre Inexistant"
+}
+
+### 33. Rechercher dans une ville sans centres
+GET {{baseUrl}}/centers/by-city/VilleInexistante
+Authorization: Bearer {{adminToken}}
+
+### 34. Recherche avec caractères spéciaux
+GET {{baseUrl}}/centers/search?q=é@#$%
+Authorization: Bearer {{adminToken}}
+
+### ========== TESTS FONCTIONNELS AVANCÉS ==========
+
+### 35. Créer plusieurs centres dans la même ville
+POST {{baseUrl}}/centers
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre d'Aide Lomé Nord",
+  "city": "Lomé",
+  "address": "Zone Nord, Lomé, Togo"
+}
+
+### 36. Recherche multi-critères
+GET {{baseUrl}}/centers/search?q=lomé&city=Lomé
+Authorization: Bearer {{adminToken}}
+
+### 37. Test de mise à jour avec conflit de nom
+PATCH {{baseUrl}}/centers/2
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Centre d'Aide Lomé",
+  "city": "Lomé"
+}
+
+### 38. Récupérer les statistiques après modifications
+GET {{baseUrl}}/centers/stats
+Authorization: Bearer {{adminToken}}
+
+### 39. Test de recherche insensible à la casse
+GET {{baseUrl}}/centers/search?q=LOMÉ
+Authorization: Bearer {{adminToken}}
+
+### 40. Test de filtre par ville insensible à la casse
+GET {{baseUrl}}/centers?city=lomé
+Authorization: Bearer {{adminToken}}

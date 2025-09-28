@@ -1,0 +1,157 @@
+### Variables
+@baseUrl = http://localhost:3002
+@contentType = application/json
+@adminToken = YOUR_ADMIN_JWT_TOKEN_HERE
+@managerToken = YOUR_MANAGER_JWT_TOKEN_HERE
+
+### Test de santé du serveur
+GET {{baseUrl}}/
+
+### Inscription d'un nouvel utilisateur
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@tg-0810.org",
+  "password": "admin123456",
+  "name": "Administrateur Principal"
+}
+
+### Connexion utilisateur
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@tg-0810.org",
+  "password": "admin123456"
+}
+
+### Récupérer le profil (remplacer YOUR_JWT_TOKEN par le token reçu)
+GET {{baseUrl}}/profile
+Authorization: Bearer YOUR_JWT_TOKEN
+
+### Inscription d'un gestionnaire de centre
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "centre.lome@tg-0810.org",
+  "password": "centre123456",
+  "name": "Centre Lomé"
+}
+
+### Inscription d'un bénévole
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "benevole@tg-0810.org",
+  "password": "benevole123",
+  "name": "Marie Kouassi"
+}
+
+### Inscription d'un donateur
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "donateur@tg-0810.org",
+  "password": "donateur123",
+  "name": "Jean Dupont"
+}
+
+### Test avec des données invalides (email manquant)
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "password": "test123",
+  "name": "Test User"
+}
+
+### Test avec mot de passe trop court
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "test2@example.com",
+  "password": "123",
+  "name": "Test User 2"
+}
+
+### ========== ROUTES PROTÉGÉES - ADMIN ==========
+
+### Dashboard Admin (Admin seulement)
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+### Liste des utilisateurs (Admin + Manager)
+GET {{baseUrl}}/admin/users
+Authorization: Bearer {{adminToken}}
+
+### Créer un utilisateur (Admin seulement)
+POST {{baseUrl}}/admin/users
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "email": "nouveau@tg-0810.org",
+  "password": "password123",
+  "name": "Nouvel Utilisateur",
+  "role": "VOLUNTEER"
+}
+
+### Modifier le rôle d'un utilisateur (Admin seulement)
+PUT {{baseUrl}}/admin/users/2/role
+Authorization: Bearer {{adminToken}}
+Content-Type: {{contentType}}
+
+{
+  "role": "CENTER_MANAGER"
+}
+
+### Supprimer un utilisateur (Admin seulement)
+DELETE {{baseUrl}}/admin/users/3
+Authorization: Bearer {{adminToken}}
+
+### Statistiques du centre (Admin + Manager)
+GET {{baseUrl}}/admin/center-stats
+Authorization: Bearer {{adminToken}}
+
+### ========== ROUTES PROTÉGÉES - GESTIONNAIRE DE CENTRE ==========
+
+### Dashboard Gestionnaire de Centre
+GET {{baseUrl}}/center-manager/dashboard
+Authorization: Bearer {{managerToken}}
+
+### Liste des bénévoles
+GET {{baseUrl}}/center-manager/volunteers
+Authorization: Bearer {{managerToken}}
+
+### Liste des donateurs
+GET {{baseUrl}}/center-manager/donors
+Authorization: Bearer {{managerToken}}
+
+### Créer un rapport d'activité
+POST {{baseUrl}}/center-manager/activity-report
+Authorization: Bearer {{managerToken}}
+Content-Type: {{contentType}}
+
+{
+  "title": "Rapport mensuel - Janvier 2024",
+  "description": "Activités du mois de janvier avec 50 bénéficiaires aidés",
+  "date": "2024-01-31"
+}
+
+### ========== TESTS D'ACCÈS NON AUTORISÉ ==========
+
+### Tentative d'accès admin sans token
+GET {{baseUrl}}/admin/dashboard
+
+### Tentative d'accès admin avec token invalide
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer invalid_token_here
+
+### Tentative d'accès admin avec token de bénévole (devrait échouer)
+GET {{baseUrl}}/admin/dashboard
+Authorization: Bearer {{managerToken}}
