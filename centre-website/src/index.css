@@ -20,6 +20,7 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.3s ease, color 0.3s ease;
     
     min-height: 100vh;
     position: relative;
@@ -60,6 +61,18 @@
   
   .dark .card-hover:hover {
     @apply bg-neutral-700 border-neutral-600;
+  }
+  
+  /* Add transition to all elements for smooth theme switching */
+  * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 200ms;
+    transition-timing-function: ease-in-out;
+  }
+  
+  /* Exclude animations and transforms from transition */
+  *:not([class*="animate-"]):not([class*="transition-transform"]) {
+    transition-property: background-color, border-color, color, fill, stroke;
   }
   
   /* Dark mode sections */
@@ -265,6 +278,11 @@
   
   .gradient-secondary {
     @apply bg-gradient-to-br from-secondary-500 via-secondary-600 to-secondary-700;
+  }
+  
+  /* Generic dark gradient background used in Donate page hero and pre-footer */
+  .gradient-bg {
+    @apply bg-gradient-to-br from-primary-700 via-primary-800 to-neutral-900;
   }
   
   .gradient-subtle {

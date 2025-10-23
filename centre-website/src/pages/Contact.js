@@ -98,13 +98,13 @@ const Contact = () => {
         </HeroSection>
 
       {/* Contact Information */}
-      <section className="section-padding bg-white">
+      <section className="section-padding bg-white dark:bg-neutral-900">
         <div className="container-custom">
           <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-6 font-heading">
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6 font-heading">
               Nos Coordonnées
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-xl text-gray-600 dark:text-neutral-400 max-w-3xl mx-auto">
               Plusieurs moyens pour nous joindre selon vos préférences.
             </p>
           </div>
@@ -117,10 +117,10 @@ const Contact = () => {
                   <div className={`w-16 h-16 mx-auto mb-6 bg-gradient-to-br ${info.color} rounded-2xl flex items-center justify-center transform hover:scale-110 transition-all duration-300 shadow-lg hover:shadow-xl`}>
                     <Icon className="w-8 h-8 text-white" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4 font-heading">{info.title}</h3>
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-heading">{info.title}</h3>
                   <div className="space-y-1">
                     {info.details.map((detail, idx) => (
-                      <p key={idx} className="text-gray-600">{detail}</p>
+                      <p key={idx} className="text-gray-600 dark:text-neutral-400">{detail}</p>
                     ))}
                   </div>
                 </div>
@@ -131,19 +131,19 @@ const Contact = () => {
       </section>
 
       {/* Contact Form & Map */}
-      <section className="section-padding bg-gray-50">
+      <section className="section-padding bg-gray-50 dark:bg-neutral-800">
         <div className="container-custom">
           <div className="grid lg:grid-cols-2 gap-12">
             {/* Contact Form */}
             <div className="animate-slide-up">
               <div className="card p-8">
-                <h2 className="text-3xl font-bold text-gray-900 mb-6 font-heading">
+                <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6 font-heading">
                   Envoyez-nous un message
                 </h2>
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Contact Type */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-3">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-3">
                       Type de demande
                     </label>
                     <div className="grid grid-cols-2 gap-3">
@@ -173,7 +173,7 @@ const Contact = () => {
                   {/* Personal Information */}
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-2">
                         Nom complet *
                       </label>
                       <input
@@ -183,12 +183,12 @@ const Contact = () => {
                         required
                         value={formData.name}
                         onChange={handleInputChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
+                        className="w-full p-3 border border-gray-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
                         placeholder="Votre nom complet"
                       />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-2">
                         Email *
                       </label>
                       <input
@@ -198,7 +198,7 @@ const Contact = () => {
                         required
                         value={formData.email}
                         onChange={handleInputChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
+                        className="w-full p-3 border border-gray-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
                         placeholder="votre@email.com"
                       />
                     </div>
@@ -206,7 +206,7 @@ const Contact = () => {
 
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-2">
                         Téléphone
                       </label>
                       <input
@@ -215,12 +215,12 @@ const Contact = () => {
                         name="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
+                        className="w-full p-3 border border-gray-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
                         placeholder="+228 XX XX XX XX"
                       />
                     </div>
                     <div>
-                      <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
+                      <label htmlFor="subject" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-2">
                         Sujet *
                       </label>
                       <input
@@ -230,14 +230,14 @@ const Contact = () => {
                         required
                         value={formData.subject}
                         onChange={handleInputChange}
-                        className="w-full p-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
+                        className="w-full p-3 border border-gray-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
                         placeholder="Sujet de votre message"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-2">
                       Message *
                     </label>
                     <textarea
@@ -247,7 +247,7 @@ const Contact = () => {
                       rows="5"
                       value={formData.message}
                       onChange={handleInputChange}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
+                      className="w-full p-3 border border-gray-300 dark:border-neutral-600 dark:bg-neutral-700 dark:text-white rounded-lg focus:border-primary-500 focus:outline-none transition-colors duration-300"
                       placeholder="Décrivez votre demande en détail..."
                     ></textarea>
                   </div>
@@ -268,13 +268,13 @@ const Contact = () => {
               <div className="space-y-8">
                 {/* Map Placeholder */}
                 <div className="card p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4 font-heading">
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-heading">
                     Notre Localisation
                   </h3>
-                  <div className="bg-gray-200 rounded-lg h-64 flex items-center justify-center mb-4">
-                    <p className="text-gray-500">Carte interactive Google Maps</p>
+                  <div className="bg-gray-200 dark:bg-neutral-700 rounded-lg h-64 flex items-center justify-center mb-4">
+                    <p className="text-gray-500 dark:text-neutral-400">Carte interactive Google Maps</p>
                   </div>
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-gray-600 dark:text-neutral-400">
                     <p className="font-medium">Centre d'Aide Communautaire</p>
                     <p>123 Rue de l'Espoir, Quartier Nyékonakpoè</p>
                     <p>Lomé, Togo</p>
@@ -283,7 +283,7 @@ const Contact = () => {
 
                 {/* Quick Contact */}
                 <div className="card p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4 font-heading">
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-heading">
                     Contact Rapide
                   </h3>
                   <div className="space-y-4">
@@ -292,7 +292,7 @@ const Contact = () => {
                         <Phone className="w-5 h-5 text-green-600" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">Appelez-nous</p>
+                        <p className="font-medium text-gray-900 dark:text-white">Appelez-nous</p>
                         <a href="tel:+22812345678" className="text-primary-600 hover:text-primary-700">
                           +228 12 34 56 78
                         </a>
@@ -303,7 +303,7 @@ const Contact = () => {
                         <Mail className="w-5 h-5 text-blue-600" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">Écrivez-nous</p>
+                        <p className="font-medium text-gray-900 dark:text-white">Écrivez-nous</p>
                         <a href="mailto:contact@centre-aide.tg" className="text-primary-600 hover:text-primary-700">
                           contact@centre-aide.tg
                         </a>
@@ -314,7 +314,7 @@ const Contact = () => {
                         <MessageCircle className="w-5 h-5 text-green-600" />
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">WhatsApp</p>
+                        <p className="font-medium text-gray-900 dark:text-white">WhatsApp</p>
                         <a href="https://wa.me/22812345678" className="text-primary-600 hover:text-primary-700">
                           +228 12 34 56 78
                         </a>
@@ -325,7 +325,7 @@ const Contact = () => {
 
                 {/* Social Media */}
                 <div className="card p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-4 font-heading">
+                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 font-heading">
                     Suivez-nous
                   </h3>
                   <div className="flex space-x-4">
@@ -351,13 +351,13 @@ const Contact = () => {
       </section>
 
       {/* FAQ Section */}
-      <section className="section-padding bg-white">
+      <section className="section-padding bg-white dark:bg-neutral-900">
         <div className="container-custom">
           <div className="text-center mb-16">
-            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-6 font-heading">
+            <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6 font-heading">
               Questions Fréquentes
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-xl text-gray-600 dark:text-neutral-400 max-w-3xl mx-auto">
               Trouvez rapidement les réponses aux questions les plus courantes.
             </p>
           </div>
@@ -382,10 +382,10 @@ const Contact = () => {
               }
             ].map((faq, index) => (
               <div key={index} className="card p-6 animate-slide-up" style={{animationDelay: `${index * 100}ms`}}>
-                <h3 className="text-lg font-semibold text-gray-900 mb-3 font-heading">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 font-heading">
                   {faq.question}
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-600 dark:text-neutral-400 leading-relaxed">
                   {faq.answer}
                 </p>
               </div>

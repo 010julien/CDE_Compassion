@@ -86,9 +86,9 @@ const Header = () => {
                     active 
                       ? isScrolled
                         ? isDark
-                          ? 'text-white bg-white/10 border border-white/20'
+                          ? 'text-black bg-white/10 border border-white/20'
                           : 'nav-link-active'
-                        : 'text-white bg-white/10 border border-white/20'
+                        : 'text-black bg-white/10 border border-white/20'
                       : isScrolled
                         ? isDark
                           ? 'text-neutral-300 hover:text-white hover:bg-white/10'

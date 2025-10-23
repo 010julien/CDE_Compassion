@@ -14,6 +14,19 @@ const Home = () => {
     { number: '5', label: 'Années d\'expérience', icon: Star, suffix: '' },
   ];
 
+
+  // Image de hero avec overlay
+  const heroImage = "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1920&q=80";
+  
+  const heroStyle = {
+    backgroundImage: "linear-gradient(rgba(0, 3, 9, 0.44), rgba(0, 0, 0, 0.4)), url(" + heroImage + ")",
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
+    position: "relative"
+  };
+
+
   const services = [
     {
       icon: BookOpen,
@@ -47,6 +60,7 @@ const Home = () => {
       bgColor: 'bg-accent-50',
       textColor: 'text-accent-700'
     },
+    
   ];
 
   const testimonials = [
@@ -70,6 +84,8 @@ const Home = () => {
     },
   ];
 
+  
+
   return (
     <>
       <SEO 
@@ -80,11 +96,14 @@ const Home = () => {
       
       <div className="overflow-hidden">
         {/* Hero Section */}
-        <section className="relative min-h-screen flex items-center justify-center gradient-primary">
+        <section 
+          className="relative min-h-screen flex items-center justify-center"
+          style={heroStyle}
+        >
           {/* Background Elements */}
-          <div className="absolute inset-0">
+          <div className="absolute inset-0"> 
             {content?.home?.heroImage && (
-              <img src={content.home.heroImage} alt="Hero" className="absolute inset-0 w-full h-full object-cover opacity-20" />
+              <img src={content.home.heroImage} alt="Hero" className="absolute  w-full h-full object-cover" />
             )}
             {/* Animated Background Shapes */}
             <div className="absolute top-20 left-10 w-20 h-20 bg-white/5 rounded-full animate-float"></div>
@@ -96,9 +115,9 @@ const Home = () => {
             }}></div>
           </div>
 
-          <div className="container relative z-10">
-            <div className="text-center text-white max-w-5xl mx-auto">
-              <MotionWrapper className='mt-[3.5rem]' animation="fade-in-down" delay={200}>
+          <div className="container  relative z-10 " >
+            <div className="text-center text-white max-w-5xl mx-auto ">
+              <MotionWrapper className='mt-[5rem]' animation="fade-in-down" delay={200}>
                 <div className="inline-flex items-center  gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-8 border border-white/20">
                   <Sparkles className="w-4 h-4 text-secondary-300" />
                   <span className="text-sm font-medium">Ensemble pour un avenir meilleur</span>
@@ -106,9 +125,9 @@ const Home = () => {
               </MotionWrapper>
 
               <MotionWrapper animation="fade-in-up" delay={400}>
-                <h1 className="text-2xl md:text-2xl lg:text-4xl xl:text-7xl font-bold font-heading mb-8 leading-tight">
+                <h1 className="text-1xl md:text-2xl lg:text-4xl xl:text-6xl font-bold font-heading mb-8 leading-tight">
                   {content?.home?.heroTitle || 'Transformons des vies'}
-                  <span className="block text-gradient-secondary">
+                  <span className="block ">
                     ensemble
                   </span>
                 </h1>
@@ -133,23 +152,23 @@ const Home = () => {
                 </div>
               </MotionWrapper>
             </div>
-          <MotionWrapper className='mt-[9rem]' animation="fade-in-up" delay={1200}>
-            <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
-              <div className="flex flex-col items-center gap-2 text-white/60">
-                <span className="text-sm font-medium">Découvrir</span>
-                <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center animate-bounce-gentle">
-                  <div className="w-1 h-3 bg-white/60 rounded-full mt-2"></div>
+            <MotionWrapper className='mt-[9rem]' animation="fade-in-up" delay={1200}>
+              <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+                <div className="flex flex-col items-center gap-2 text-white/60">
+                  <span className="text-sm font-medium">Découvrir</span>
+                  <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center animate-bounce-gentle">
+                    <div className="w-1 h-3 bg-white/60 rounded-full mt-2"></div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </MotionWrapper>
+            </MotionWrapper>
           </div>
 
           {/* Scroll Indicator */}
         </section>
 
       {/* Stats Section */}
-      <section className="section-sm bg-white">
+      <section className="section-sm bg-white dark:bg-neutral-900">
         <div className="container">
           <MotionWrapper animation="fade-in-up" delay={200}>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
@@ -164,9 +183,9 @@ const Home = () => {
                       <AnimatedCounter 
                         to={parseInt(stat.number)} 
                         suffix={stat.suffix}
-                        className="text-3xl lg:text-4xl font-bold text-neutral-900 mb-2"
+                        className="text-3xl lg:text-4xl font-bold text-neutral-900 dark:text-white mb-2"
                       />
-                      <div className="text-neutral-600 font-medium">{stat.label}</div>
+                      <div className="text-neutral-600 dark:text-neutral-400 font-medium">{stat.label}</div>
                     </div>
                   </MotionWrapper>
                 );
@@ -177,7 +196,7 @@ const Home = () => {
       </section>
 
       {/* Services Section */}
-      <section className="section bg-neutral-50">
+      <section className="section bg-neutral-50 dark:bg-neutral-800">
         <div className="container">
           <MotionWrapper animation="fade-in-up" delay={200}>
             <div className="text-center mb-16">
@@ -185,11 +204,11 @@ const Home = () => {
                 <Target className="w-4 h-4" />
                 Nos domaines d'intervention
               </div>
-              <h2 className="text-4xl lg:text-5xl font-bold text-neutral-900 mb-6 font-heading">
+              <h2 className="text-4xl lg:text-5xl font-bold text-neutral-900 dark:text-white mb-6 font-heading">
                 Créons un impact
                 <span className="text-gradient-primary block">durable ensemble</span>
               </h2>
-              <p className="text-xl text-neutral-600 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl mx-auto leading-relaxed">
                 Nous agissons dans plusieurs secteurs clés pour transformer positivement 
                 la vie de notre communauté et construire un avenir meilleur.
               </p>
@@ -205,8 +224,8 @@ const Home = () => {
                     <div className={`w-16 h-16 mx-auto mb-6 ${service.color} rounded-2xl flex items-center justify-center shadow-soft`}>
                       <Icon className="w-8 h-8 text-white" />
                     </div>
-                    <h3 className="text-xl font-bold mb-4">{service.title}</h3>
-                    <p className="text-neutral-600 leading-relaxed">{service.description}</p>
+                    <h3 className="text-xl font-bold mb-4 dark:text-white">{service.title}</h3>
+                    <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">{service.description}</p>
                   </HoverCard>
                 </MotionWrapper>
               );
@@ -216,7 +235,7 @@ const Home = () => {
       </section>
 
       {/* About Preview Section */}
-      <section className="section bg-white">
+      <section className="section bg-white dark:bg-neutral-900">
         <div className="container">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <MotionWrapper animation="fade-in-left" delay={200}>
@@ -225,17 +244,17 @@ const Home = () => {
                   <Globe className="w-4 h-4" />
                   Notre mission
                 </div>
-                <h2 className="text-4xl lg:text-5xl font-bold text-neutral-900 font-heading leading-tight">
+                <h2 className="text-4xl lg:text-5xl font-bold text-neutral-900 dark:text-white font-heading leading-tight">
                   Ensemble pour un
                   <span className="text-gradient-secondary block">avenir meilleur</span>
                 </h2>
                 <div className="space-y-4">
-                  <p className="text-lg text-neutral-600 leading-relaxed">
+                  <p className="text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">
                     Notre centre d'aide communautaire est né de la volonté de créer un impact positif 
                     et durable dans notre société. Depuis 5 ans, nous œuvrons sans relâche pour 
                     améliorer les conditions de vie des plus démunis.
                   </p>
-                  <p className="text-lg text-neutral-600 leading-relaxed">
+                  <p className="text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed">
                     Notre mission est simple : offrir des opportunités d'éducation, d'accès aux soins 
                     de santé et de développement personnel à tous, sans distinction.
                   </p>
@@ -257,7 +276,7 @@ const Home = () => {
             <MotionWrapper animation="fade-in-right" delay={400}>
               <div className="relative">
                 <div className="absolute -inset-4 gradient-primary rounded-3xl opacity-10 blur-2xl"></div>
-                <div className="relative bg-white rounded-3xl p-8 shadow-large">
+                <div className="relative bg-white dark:bg-neutral-800 rounded-3xl p-8 shadow-large">
                   <div className="grid grid-cols-2 gap-6">
                     <div className="text-center p-4 bg-primary-50 rounded-2xl">
                       <Shield className="w-8 h-8 text-primary-600 mx-auto mb-2" />
@@ -288,7 +307,7 @@ const Home = () => {
       </section>
 
       {/* Testimonials Section */}
-      <section className="section bg-neutral-50">
+      <section className="section bg-neutral-50 dark:bg-neutral-800">
         <div className="container">
           <MotionWrapper animation="fade-in-up" delay={200}>
             <div className="text-center mb-16">
@@ -296,11 +315,11 @@ const Home = () => {
                 <Star className="w-4 h-4" />
                 Témoignages
               </div>
-              <h2 className="text-4xl lg:text-5xl font-bold text-neutral-900 mb-6 font-heading">
+              <h2 className="text-4xl lg:text-5xl font-bold text-neutral-900 dark:text-white mb-6 font-heading">
                 Ils nous font
                 <span className="text-gradient-accent block">confiance</span>
               </h2>
-              <p className="text-xl text-neutral-600 max-w-3xl mx-auto leading-relaxed">
+              <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl mx-auto leading-relaxed">
                 Découvrez les histoires inspirantes de ceux que nous avons eu l'honneur d'accompagner 
                 dans leur parcours vers un avenir meilleur.
               </p>
@@ -310,17 +329,17 @@ const Home = () => {
           <div className="grid md:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
               <MotionWrapper key={index} animation="fade-in-up" delay={300 + index * 150}>
-                <HoverCard className="card p-8 h-full bg-white">
+                <HoverCard className="card p-8 h-full bg-white dark:bg-neutral-800">
                   <div className="flex items-center mb-6">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold text-lg mr-4">
                       {testimonial.name.charAt(0)}
                     </div>
                     <div>
-                      <h4 className="font-semibold text-neutral-900">{testimonial.name}</h4>
-                      <p className="text-sm text-neutral-600">{testimonial.role}</p>
+                      <h4 className="font-semibold text-neutral-900 dark:text-white">{testimonial.name}</h4>
+                      <p className="text-sm text-neutral-600 dark:text-neutral-400">{testimonial.role}</p>
                     </div>
                   </div>
-                  <p className="text-neutral-700 leading-relaxed mb-6">"{testimonial.content}"</p>
+                  <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed mb-6">"{testimonial.content}"</p>
                   <div className="flex text-secondary-400">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-4 h-4 fill-current" />
